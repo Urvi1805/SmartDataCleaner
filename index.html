@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Data Cleaner</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="header__title">Smart Data Cleaner</h1>
+          <p class="header__subtitle">Upload, analyze, and clean your CSV datasets</p>
+        </div>
+      </div>
+      <div class="header__status" id="statusBadge">
+        <span class="status-dot"></span>
+        Ready to upload
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Upload Section -->
+      <section class="card upload-card" aria-labelledby="upload-heading">
+        <div class="card__header">
+          <h2 id="upload-heading" class="card__title">CSV Upload</h2>
+          <p class="card__description">Drag and drop your file here or click to browse</p>
+        </div>
+
+        <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Upload CSV file">
+          <input type="file" id="fileInput" accept=".csv" hidden>
+          <div class="upload-zone__icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="upload-zone__text">Drop your CSV file here</p>
+          <p class="upload-zone__hint">or <span class="upload-zone__link">browse files</span></p>
+          <p class="upload-zone__filename" id="fileName" hidden></p>
+        </div>
+      </section>
+
+      <!-- Dashboard Content (hidden until upload) -->
+      <div class="dashboard" id="dashboard" hidden>
+        <!-- Statistics Cards -->
+        <section class="stats-grid" aria-label="Dataset statistics">
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--rows">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </div>
+            <div class="stat-card__content">
+              <p class="stat-card__label">Total Rows</p>
+              <p class="stat-card__value" id="statRows">—</p>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--columns">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+            </div>
+            <div class="stat-card__content">
+              <p class="stat-card__label">Total Columns</p>
+              <p class="stat-card__value" id="statColumns">—</p>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--duplicates">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>
+            </div>
+            <div class="stat-card__content">
+              <p class="stat-card__label">Duplicate Rows</p>
+              <p class="stat-card__value" id="statDuplicates">—</p>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__icon stat-card__icon--missing">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="stat-card__content">
+              <p class="stat-card__label">Missing Values</p>
+              <p class="stat-card__value" id="statMissing">—</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Missing Values Table -->
+        <section class="card" aria-labelledby="missing-heading">
+          <div class="card__header card__header--row">
+            <div>
+              <h2 id="missing-heading" class="card__title">Missing Values by Column</h2>
+              <p class="card__description">Breakdown of null and empty values across each field</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" id="missingTable">
+              <thead>
+                <tr>
+                  <th scope="col">Column Name</th>
+                  <th scope="col">Missing Count</th>
+                  <th scope="col">Missing %</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="missingTableBody">
+              </tbody>
+            </table>
+          </div>
+
+          <div class="chart-card">
+            <h3>Missing Values by Column</h3>
+            <canvas id="missingChart"></canvas>
+          </div>
+
+          <p class="empty-state" id="noMissingMsg" hidden>No missing values detected — your dataset looks complete.</p>
+        </section>
+
+
+        <!-- Actions -->
+        <section class="card actions-card" aria-label="Dataset actions">
+          <div class="actions">
+            <button type="button" class="btn btn--primary" id="cleanBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Clean Dataset
+            </button>
+            <button type="button" class="btn btn--secondary" id="downloadBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Clean Dataset
+            </button>
+          </div>
+          <p class="actions__note" id="cleanNote">Cleaning removes duplicate rows and fills missing values with "Unknown".</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Smart Data Cleaner &mdash; Professional CSV data preprocessing</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
